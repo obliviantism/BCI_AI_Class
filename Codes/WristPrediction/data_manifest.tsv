@@ -1,4 +1,0 @@
-file	role	size_bytes	sha256	cited_dandiset_version
-sub-01_ses-3_behavior+ecephys.nwb	development	15903762527	943f57a0d417445158cee76eb7147cc97d562848aa6993593ee8f3930c55be7e	0.220127.0436
-sub-01_ses-4_behavior+ecephys.nwb	held_out_cross_day	15925970691	df177cd813519e8f0175986a3482f355623630d15bba2f827ff7cc50a193b749	0.220127.0436
-sub-02_ses-3_behavior+ecephys.nwb	reserved_not_modeled	13932801912	dabb49c09a13e0888928dc4a21b9531c05da37f18fad3e6bbaddc5a1e1cdf387	0.220127.0436
