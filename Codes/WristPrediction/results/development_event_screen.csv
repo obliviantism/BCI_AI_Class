@@ -1,0 +1,157 @@
+event_id,anchor_s,block,behavior,status
+0,1791.954,0,Talk,positive_pose_quality
+1,3520.224,1,Talk,positive_pose_quality
+2,3584.342,1,Talk,matched
+3,26884.644,14,Talk,positive_pose_quality
+4,27984.896,15,Computer/phone,matched
+5,28768.352000000003,15,,epoch_boundary
+6,28853.917999999998,16,"Talk, TV",matched
+7,29639.048,16,"Talk, TV",matched
+8,31409.66,17,TV,matched
+9,31434.982000000004,17,Talk,matched
+10,31503.748,17,Talk,matched
+11,31744.517999999996,17,TV,matched
+12,31909.118,17,"Talk, TV",matched
+13,31991.716,17,"Talk, TV",matched
+14,32002.75,17,"Talk, TV",positive_pose_quality
+15,32171.526,17,"Talk, TV",matched
+16,32199.194,17,"Talk, TV",positive_pose_quality
+17,32216.226000000002,17,"Talk, TV",positive_pose_quality
+18,32436.374,18,Talk,positive_pose_quality
+19,32542.164,18,Talk,matched
+20,32611.93,18,Talk,matched
+21,32649.584,18,Talk,matched
+22,32664.284,18,Talk,matched
+23,33508.862,18,TV,matched
+24,33610.25,18,Talk,positive_pose_quality
+25,34206.394,19,"Eat, Talk",positive_pose_quality
+26,34216.66,19,"Eat, Talk",matched
+27,34224.66,19,"Eat, Talk",matched
+28,35007.076,19,TV,positive_pose_quality
+29,36125.148,20,"Talk, TV",positive_pose_quality
+30,36799.962,20,TV,matched
+31,39458.837999999996,21,,epoch_boundary
+32,39498.738,21,"Talk, TV",matched
+33,39654.534,22,TV,matched
+34,40430.186,22,"Talk, TV",matched
+35,43371.138,24,TV,positive_pose_quality
+36,43547.124,24,TV,matched
+37,43783.53,24,"Talk, TV",matched
+38,43807.664000000004,24,"Talk, TV",matched
+39,43871.03,24,"Talk, TV",matched
+40,43937.816,24,"Talk, TV",positive_pose_quality
+41,43950.682,24,"Talk, TV",positive_pose_quality
+42,44245.19,24,"Talk, TV",positive_pose_quality
+43,44434.91,24,"Eat, Talk",matched
+44,44485.61,24,"Eat, Talk",positive_pose_quality
+45,44585.86,24,"Eat, Talk",matched
+46,44688.547999999995,24,"Eat, Talk",positive_pose_quality
+47,44804.334,24,"Eat, Talk",positive_pose_quality
+48,44918.832,24,"Eat, Talk",positive_pose_quality
+49,44954.198,24,"Eat, Talk",matched
+50,45231.358,25,"Eat, Talk",positive_pose_quality
+51,45406.944,25,Talk,positive_pose_quality
+52,45702.047999999995,25,Talk,matched
+53,45713.682,25,Talk,positive_pose_quality
+54,45860.568,25,Talk,matched
+55,47592.112,26,Talk,matched
+56,47673.865999999995,26,Talk,matched
+57,47729.934,26,Talk,matched
+58,49077.328,27,Talk,positive_pose_quality
+59,49101.294,27,Talk,matched
+60,54369.198,30,Talk,positive_pose_quality
+61,55389.405999999995,30,Talk,positive_pose_quality
+62,55503.797999999995,30,Talk,matched
+63,55644.75,30,Computer/phone,matched
+64,55753.64,30,Computer/phone,positive_pose_quality
+65,55803.124,31,Computer/phone,matched
+66,55890.724,31,Computer/phone,positive_pose_quality
+67,56005.545999999995,31,Computer/phone,matched
+68,56010.778,31,Computer/phone,matched
+69,56031.498,31,Computer/phone,matched
+70,56080.164000000004,31,Computer/phone,positive_pose_quality
+71,56169.794,31,Computer/phone,positive_pose_quality
+72,56179.528,31,Computer/phone,matched
+73,56303.71400000001,31,Computer/phone,matched
+74,56313.282,31,Computer/phone,positive_pose_quality
+75,56592.038,31,Talk,matched
+76,56655.258,31,Talk,matched
+77,57061.612,31,Talk,matched
+78,57135.332,31,Talk,matched
+79,57309.386,31,Talk,matched
+80,57473.636,31,Talk,matched
+81,57721.774000000005,32,Talk,matched
+82,63427.795999999995,35,Talk,positive_pose_quality
+83,63452.564000000006,35,Talk,positive_pose_quality
+84,63479.026,35,Talk,matched
+85,63660.88,35,Talk,positive_pose_quality
+86,63674.18,35,Talk,positive_pose_quality
+87,63718.192,35,Talk,matched
+88,63756.958,35,Talk,positive_pose_quality
+89,63984.832,35,Talk,positive_pose_quality
+90,64080.24,35,Talk,matched
+91,64091.24,35,Talk,positive_pose_quality
+92,64153.405999999995,35,Talk,positive_pose_quality
+93,64316.544,35,Talk,matched
+94,64581.117999999995,35,Talk,matched
+95,64621.218,35,Talk,matched
+96,64643.95,35,Talk,matched
+97,64757.304000000004,35,"Eat, Talk",matched
+98,64876.236,36,"Eat, Talk",matched
+99,64925.888,36,"Eat, Talk",matched
+100,64967.454000000005,36,"Eat, Talk",positive_pose_quality
+101,65050.85,36,Talk,matched
+102,65119.916,36,Talk,positive_pose_quality
+103,65165.094000000005,36,"Talk, TV",positive_pose_quality
+104,65234.528,36,"Talk, TV",matched
+105,65425.878,36,"Eat, TV",positive_pose_quality
+106,65776.90400000001,36,"Talk, TV",positive_pose_quality
+107,65786.172,36,"Talk, TV",positive_pose_quality
+108,66005.18,36,TV,positive_pose_quality
+109,66293.16,36,Talk,positive_pose_quality
+110,66316.728,36,Talk,matched
+111,67060.412,37,Talk,positive_pose_quality
+112,67419.82,37,Talk,matched
+113,67565.868,37,Talk,positive_pose_quality
+114,67664.122,37,Talk,matched
+115,67883.438,37,Talk,matched
+116,68941.51,38,Other activity,positive_pose_quality
+117,69582.20599999999,38,Talk,matched
+118,69655.57400000001,38,Talk,matched
+119,69661.20599999999,38,Talk,matched
+120,69664.674,38,Talk,matched
+121,69710.996,38,Talk,matched
+122,69728.928,38,Talk,matched
+123,69738.396,38,Talk,positive_pose_quality
+124,69820.448,38,Talk,matched
+125,69838.51400000001,38,Talk,matched
+126,69925.448,38,Talk,positive_pose_quality
+127,70034.034,38,Talk,matched
+128,70071.99799999999,38,Talk,matched
+129,70329.872,39,"Eat, TV",positive_pose_quality
+130,70351.538,39,"Eat, TV",positive_pose_quality
+131,70362.438,39,"Eat, TV",positive_pose_quality
+132,70483.708,39,"Eat, TV",positive_pose_quality
+133,70529.542,39,"Eat, TV",positive_pose_quality
+134,70536.576,39,"Eat, TV",positive_pose_quality
+135,70544.414,39,"Eat, TV",positive_pose_quality
+136,70820.652,39,"Eat, TV",positive_pose_quality
+137,70913.14,39,"Eat, TV",positive_pose_quality
+138,71429.808,39,"Eat, TV",matched
+139,71477.674,39,"Eat, TV",positive_pose_quality
+140,71505.66,39,"Eat, TV",positive_pose_quality
+141,71527.66,39,"Eat, TV",positive_pose_quality
+142,71641.146,39,"Eat, TV",positive_pose_quality
+143,71716.214,39,"Eat, TV",matched
+144,71743.132,39,TV,matched
+145,71827.766,39,TV,matched
+146,71837.966,39,TV,matched
+147,72213.238,40,TV,positive_pose_quality
+148,72754.244,40,TV,positive_pose_quality
+149,73413.96,40,TV,positive_pose_quality
+150,74620.00200000001,41,TV,positive_pose_quality
+151,74623.202,41,TV,positive_pose_quality
+152,74841.422,41,TV,positive_pose_quality
+153,75646.604,42,Talk,positive_pose_quality
+154,75732.558,42,Talk,positive_pose_quality
+155,75735.024,42,Talk,positive_pose_quality

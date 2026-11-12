@@ -1,0 +1,118 @@
+{
+  "development": {
+    "control": {
+      "n": 80,
+      "median_score": 0.5186282118643208,
+      "median_pose_and_signal": {
+        "right_wrist_p90_px_s": 19.750663217292377,
+        "left_wrist_p90_px_s": 13.016555213051014,
+        "right_excursion_pre_onset_px": 1.3646349555007196,
+        "left_excursion_pre_onset_px": 0.8776730936261068,
+        "median_grid_ptp_uv": 205.11062622070312
+      },
+      "behavior": {
+        "Talk": 42,
+        "Talk, TV": 11,
+        "TV": 9,
+        "Computer/phone": 8,
+        "Eat, Talk": 8,
+        "Eat, TV": 2
+      },
+      "median_abs_control_distance_s": 69.95799999999872
+    },
+    "reach": {
+      "n": 80,
+      "median_score": 0.5385911401382422,
+      "median_pose_and_signal": {
+        "right_wrist_p90_px_s": 23.355522502846597,
+        "left_wrist_p90_px_s": 14.365806207514748,
+        "right_excursion_pre_onset_px": 1.57371999589336,
+        "left_excursion_pre_onset_px": 0.9157522599373975,
+        "median_grid_ptp_uv": 195.2829933166504
+      },
+      "behavior": {
+        "Talk": 42,
+        "Talk, TV": 11,
+        "TV": 9,
+        "Computer/phone": 8,
+        "Eat, Talk": 8,
+        "Eat, TV": 2
+      },
+      "median_abs_control_distance_s": 69.95799999999872
+    }
+  },
+  "cross_day": {
+    "control": {
+      "n": 48,
+      "median_score": 0.48251966993296136,
+      "median_pose_and_signal": {
+        "right_wrist_p90_px_s": 27.103516443723606,
+        "left_wrist_p90_px_s": 25.554688575192294,
+        "right_excursion_pre_onset_px": 1.6738573313671186,
+        "left_excursion_pre_onset_px": 1.4755621220084296,
+        "median_grid_ptp_uv": 179.15982055664062
+      },
+      "behavior": {
+        "Talk": 27,
+        "TV": 14,
+        "Talk, TV": 2,
+        "Eat, Talk": 2,
+        "Inactive": 2,
+        "Computer/phone": 1
+      },
+      "median_abs_control_distance_s": 103.68000000000029
+    },
+    "reach": {
+      "n": 48,
+      "median_score": 0.6227021509072885,
+      "median_pose_and_signal": {
+        "right_wrist_p90_px_s": 29.430596205740702,
+        "left_wrist_p90_px_s": 25.716244135741654,
+        "right_excursion_pre_onset_px": 1.9042600063077915,
+        "left_excursion_pre_onset_px": 1.8233460068325633,
+        "median_grid_ptp_uv": 169.8509407043457
+      },
+      "behavior": {
+        "Talk": 27,
+        "TV": 14,
+        "Talk, TV": 2,
+        "Eat, Talk": 2,
+        "Inactive": 2,
+        "Computer/phone": 1
+      },
+      "median_abs_control_distance_s": 103.68000000000029
+    },
+    "fn": {
+      "n": 45,
+      "right_wrist_p90_px_s": 28.71954556269593,
+      "left_wrist_p90_px_s": 25.692218537389245,
+      "right_excursion_pre_onset_px": 1.848749934430738,
+      "left_excursion_pre_onset_px": 1.8217825385192261,
+      "median_grid_ptp_uv": 169.4224090576172
+    },
+    "fp": {
+      "n": 7,
+      "right_wrist_p90_px_s": 23.203906624370205,
+      "left_wrist_p90_px_s": 20.83487777261444,
+      "right_excursion_pre_onset_px": 1.954431215096207,
+      "left_excursion_pre_onset_px": 1.224085378391295,
+      "median_grid_ptp_uv": 161.53172302246094
+    },
+    "tn": {
+      "n": 41,
+      "right_wrist_p90_px_s": 28.77212099104785,
+      "left_wrist_p90_px_s": 26.72228936956295,
+      "right_excursion_pre_onset_px": 1.6576956854566693,
+      "left_excursion_pre_onset_px": 1.515623890343223,
+      "median_grid_ptp_uv": 181.3444061279297
+    },
+    "tp": {
+      "n": 3,
+      "right_wrist_p90_px_s": 32.428537040662036,
+      "left_wrist_p90_px_s": 33.668912278836174,
+      "right_excursion_pre_onset_px": 3.210669415897861,
+      "left_excursion_pre_onset_px": 2.3935064908038863,
+      "median_grid_ptp_uv": 172.38258361816406
+    }
+  }
+}
