@@ -1,6 +1,6 @@
 from pynwb import NWBHDF5IO
 
-path = "AJILE12-pure-data/sub-01_ses-3_behavior+ecephys.nwb"
+path = "../../AJILE12-pure-data/sub-01_ses-3_behavior+ecephys.nwb"
 
 with NWBHDF5IO(path, mode="r", load_namespaces=True) as io:
     nwb = io.read()
