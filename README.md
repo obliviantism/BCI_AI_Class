@@ -1,6 +1,31 @@
 # BCI_AI_Class
 
-## Data Format Explaination
+## 项目导航
+
+本项目使用 AJILE12 的三个记录，分别为 `sub-01_ses-3`、`sub-01_ses-4` 和 `sub-02_ses-3`。
+
+| 目录 | 用途 |
+|---|---|
+| `data/raw/` | 原始 NWB 文件，保留下载时的文件名，仅在本地存放 |
+| `data/processed/` | 已核对的 [sub-01_ses-3 动作事件表](data/processed/sub-01_ses-3_reaches.csv) 和后续预处理数据。新增文件建议带上被试和 session 编号 |
+| `scripts/` | 项目脚本，包括 NWB 检查和仪表盘依赖构建 |
+| `external/ajile12-nwb-data/` | AJILE12 配套代码、示例 notebook 和仪表盘 |
+| `docs/` | 课程指南在 [course](docs/course/)，提案在 [proposal](docs/proposal/)，论文和文献表在 [references](docs/references/) |
+| `outputs/` | 本地实验结果。建议按实验名分目录存放指标、图和模型权重 |
+
+## 快速检查
+
+在项目根目录使用已配置的 Python 3.11 环境运行以下命令。依赖版本见 [requirements-ajile.txt](requirements-ajile.txt)。
+
+```bash
+conda activate ajile
+python scripts/inspect_nwb.py
+```
+
+脚本默认只读打开 `sub-01_ses-3`，打印信号形状、采样率和动作事件。使用 [离线仪表盘](external/ajile12-nwb-data/offline_dashboard.ipynb) 时，将工作目录设为该 notebook 所在目录。
+
+## NWB 字段说明（sub-01_ses-3）
+
 | 路径或字段 | 作用 | 本文件中的内容或读法 |
 |---|---|---|
 | **`/acquisition`** | 保存采集信号 | 4 路辅助生理信号和 1 组多通道颅内电信号 |
