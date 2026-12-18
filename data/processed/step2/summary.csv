@@ -1,0 +1,4 @@
+session,good,total,wrist,events,exact_ms,changed_k,prior_overlap,blocklist,nonfinite,flat,zeros,median_mm,max_mm
+sub-01_ses-3,85,94,r_wrist,156,75,76,3,2,1,0,0,0.0,0.0
+sub-01_ses-4,91,94,r_wrist,196,89,83,7,3,1,0,0,0.0,0.0
+sub-02_ses-3,85,86,l_wrist,51,26,22,3,1,0,0,0,33.432147621597096,111.49702377549475

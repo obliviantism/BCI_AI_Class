@@ -1,0 +1,1 @@
+protocol,fold,session,block,split,id,hour,epoch,wrist,threshold_px_s,pair_id,label,anchor_s,pose_first_ge,detection_start,detection_end_excl,k_0ms,k_250ms,k_500ms,k_750ms,k_1000ms,k_1500ms,L_quiet_frames,L_span_px,R_quiet_frames,R_span_px

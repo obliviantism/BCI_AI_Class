@@ -24,6 +24,21 @@ python scripts/inspect_nwb.py
 
 脚本默认只读打开 `sub-01_ses-3`，打印信号形状、采样率和动作事件。使用 [离线仪表盘](external/ajile12-nwb-data/offline_dashboard.ipynb) 时，将工作目录设为该 notebook 所在目录。
 
+## 第二步：核对电极与事件时间戳
+
+在 `ajile` 环境中运行 `python scripts/verify_ajile.py`。脚本只读打开三份 NWB，全部通过后重新生成以下四张表。索引均从 0 开始。
+
+| 表 | 后续用法 |
+|---|---|
+| [summary.csv](data/processed/step2/summary.csv) | 每日核对结果。`exact_ms` 为两表起点在毫秒精度下一致的条数，`changed_k` 为改用 ReachEvents 会改变 ECoG 边界的条数。各风险列按事件计数，可重叠。 |
+| [electrodes.csv](data/processed/step2/electrodes.csv) | 通过 ElectricalSeries 的区域引用逐列查询电极表。`good` 沿用发布标记，`signal_col` 才是信号列号。 |
+| [channels64.csv](data/processed/step2/channels64.csv) | 按 session 筛选并依 input_index 排序。训练日取最先出现的 64 个 good 通道，跨日核验 ID、组和坐标。跨被试先镜像 x，再最小化一对一配对的欧氏距离总和。表中保留原坐标。读取时先取时间片，再在 NumPy 中按 signal_col 重排。 |
+| [events.csv](data/processed/step2/events.csv) | 以 (session, id) 唯一定位原始动作，保留双手标记。所有动作均保留，配对和筛选尚待执行。 |
+
+事件以 `intervals/reaches/start_time` 为准。按原顺序核验腕侧、数量、起止、单调性及 ReachEvents 时间差，容差为 1 ms。已核对本批起点落在整数毫秒上，按 500 Hz 向上取整得到首个不早于决策时刻的 `k_500ms` 等索引。预测取 `data[k-1000:k, :]`，识别取 `data[detection_start:detection_end_excl, :]`。姿态索引 `pose_first_ge` 为首个不早于起点的 30 Hz 帧。
+
+风险标记覆盖 [−3.5, +1) 秒。`prior_reach_overlap` 表示前一动作延伸到历史窗，`blocklist` 列出重叠的受限区间。`nonfinite_values`、`flat_channels`、`all_zero_samples` 分别统计所选 64 通道中的非有限值、整窗恒定通道、全部通道同时为零的时间点。这些检查不涵盖整日信号或姿态质量。构建静止负样本前先划分训练日时间块，按训练折拟合静止阈值。
+
 ## NWB 字段说明（sub-01_ses-3）
 
 | 路径或字段 | 作用 | 本文件中的内容或读法 |
@@ -66,3 +81,23 @@ python scripts/inspect_nwb.py
 | **`/session_start_time`** | 本次记录的起始日期时间 | 发布数据中的日期已去标识化 |
 | **`/timestamps_reference_time`** | 文件时间轴上 **0 秒**对应的日期时间 | 本文件中与 `session_start_time` 相同，是事件、区间和信号起始时间的共同参考 |
 
+
+## 第三步：构建静止负样本
+
+在 ajile 环境中依次运行 `python scripts/build_rest.py` 和 `python scripts/check_rest.py`。需先生成第二步的事件和通道表。输出为索引清单，读取信号时仍使用原 NWB 和 channels64.csv。
+
+| 文件 | 用途 |
+|---|---|
+| [samples.csv](data/processed/step3/samples.csv) | 候选方案，fold=0。最终重训 78 对，跨日 33 对，跨被试 13 对。label=1 表示动作，0 表示静止。id 均指配对的原始动作，实际切窗使用 anchor_s 及对应索引。 |
+| [samples_cv.csv](data/processed/step3/samples_cv.csv) | 仅训练日。每次先选一个 fold，再用 split 区分 train 和 validation。各折重算阈值和配对，同一事件可能重复出现，禁止与 fold=0 拼接。 |
+| [blocks.csv](data/processed/step3/blocks.csv) | 训练日依原始动作数近似均分的五个连续时间块，区间左闭右开，样本两侧另留 1 秒。 |
+| [audit.csv](data/processed/step3/audit.csv) 与 [summary.csv](data/processed/step3/summary.csv) | 两种方案的逐事件记录和首个剔除原因统计。rest_frame 是伪起点帧号。pose_or_state 合并缺帧、跳点、睡眠及无效行为标签。 |
+| [strict.csv](data/processed/step3/strict.csv) 与 [strict_cv.csv](data/processed/step3/strict_cv.csv) | 文档建议的 P25 速度阈值配合当前质量检查，所有折均为 0 对，保留表头。 |
+
+### 静止判据与限制
+
+用相邻帧二维位移乘 30 计算腕速。剔除无标签、睡眠、Blocklist、非有限轨迹及任一腕单帧位移达到 100 像素的时段。阈值来自训练部分有效清醒帧的双腕合并分布。两份测试记录沿用完整训练日阈值。所有窗口均检查 [−3.5,+1) 秒的 64 通道非有限值、恒定通道和全通道同时置零。
+
+原方案 P25 约为 6.00 像素/秒，训练日没有动作通过起点前静止检查。根据训练日试算，候选方案 p90_span 使用 P90（全训练日 63.53 像素/秒）。动作前 0.5 秒目标腕至少 14/15 帧达标，静止窗双腕各至少 122/135 帧达标。对应静止区间内各腕轨迹包围盒对角线须大于 0 且不超过 15 像素，以排除完全冻结和缓慢漂移。跳点和位置上限为项目启发式假设。P90 允许轻微移动，建议按低运动对照解读。规则选择使用了整个训练日的初步统计，五折验证用于开发。
+
+每 200 ms 搜索伪起点。按原动作时间顺序，在同一记录、小时、时间块和起点行为标签内，选时间最近的合格对照。对照全窗处于同一行为区间，避开全部标注动作和它们的分析窗口。每折独立无放回，负窗互不重叠。正负样本共用 pair_id，识别和六种提前量共用同一份配对。腕部姿态和配对信息仅用于标签与质控，不能混入神经解码输入。
