@@ -1,0 +1,5 @@
+# Step 4 only. Tested with Python 3.10 in PodcastECoG.
+torch==2.11.0
+numpy==2.2.6
+pandas==2.3.3
+h5py==3.16.0

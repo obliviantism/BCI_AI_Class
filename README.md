@@ -101,3 +101,36 @@ python scripts/inspect_nwb.py
 原方案 P25 约为 6.00 像素/秒，训练日没有动作通过起点前静止检查。根据训练日试算，候选方案 p90_span 使用 P90（全训练日 63.53 像素/秒）。动作前 0.5 秒目标腕至少 14/15 帧达标，静止窗双腕各至少 122/135 帧达标。对应静止区间内各腕轨迹包围盒对角线须大于 0 且不超过 15 像素，以排除完全冻结和缓慢漂移。跳点和位置上限为项目启发式假设。P90 允许轻微移动，建议按低运动对照解读。规则选择使用了整个训练日的初步统计，五折验证用于开发。
 
 每 200 ms 搜索伪起点。按原动作时间顺序，在同一记录、小时、时间块和起点行为标签内，选时间最近的合格对照。对照全窗处于同一行为区间，避开全部标注动作和它们的分析窗口。每折独立无放回，负窗互不重叠。正负样本共用 pair_id，识别和六种提前量共用同一份配对。腕部姿态和配对信息仅用于标签与质控，不能混入神经解码输入。
+
+## 第四步：统一 Dataset 和 DataLoader
+
+从项目根目录运行。本机已使用 PodcastECoG 环境验证，单独配置加载环境可参考 [requirements-loader.txt](requirements-loader.txt)。默认使用单进程，本机沙箱禁止启动 torch_shm_manager。允许共享内存的环境可用 `python scripts/check_dataset.py --workers 2` 额外检查多进程。
+
+```bash
+conda activate PodcastECoG
+python scripts/ajile_dataset.py  # 可选，预先缓存原始片段
+python scripts/check_dataset.py
+```
+
+```python
+from scripts.ajile_dataset import make_loader
+
+train = make_loader("train", fold=1, lag_ms=500, batch_size=32, seed=17)
+valid = make_loader("validation", fold=1, lag_ms=500)
+batch = next(iter(train))
+x, y = batch["x"], batch["y"]
+print(x.shape, y.shape)  # [32, 64, 1000], [32]
+
+# 实验 1，识别窗口包含起点后信号
+detect = make_loader("train", fold=1, task="detection", lag_ms=None)
+# 最终重训及独立评估，固定模型设置后使用
+final_train = make_loader("train", fold=0, lag_ms=500)
+day = make_loader("cross_day", fold=0, lag_ms=500)
+subject = make_loader("cross_subject", fold=0, lag_ms=500)
+```
+
+- fold=1–5 仅允许 train / validation。fold=0 使用 samples.csv，跨日与跨被试单独加载。只有 train 打乱顺序，保留不足一个批次的尾批。
+- x 为 float32 微伏值，轴顺序为批次、通道、时间。通道按 channels64.csv 中的 input_index 排列。y 为 int64，1 为运动，0 为低运动对照。pair_id、session、anchor_s、start_sample、stop_sample 仅用于追溯，终点不包含在切片内。
+- 默认 anticipation，lag_ms 可选 0、250、500、750、1000、1500。0 ms 仍排除动作起点。模型只接收指定窗口的独立副本。所有标准化、频带功率和小波计算留给各模型在切窗后处理。
+- 缓存在 outputs/ajile_windows_v1/，每个锚点保存未经变换的 4.5 秒片段，按源文件大小、修改时间和通道列区分版本。可用 cache=False 跳过缓存。请勿直接将缓存片段送入预测模型。
+- [loader_checks.csv](data/processed/step4/loader_checks.csv) 按折、划分和任务统计加载结果。测试遍历所有输入，抽查 NWB 切片及决策时刻之后的扰动。该检查仅覆盖加载阶段，尚未验证模型特征、预测概率或上游滤波的因果性。
