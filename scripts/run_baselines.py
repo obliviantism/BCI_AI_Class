@@ -36,8 +36,8 @@ def features(x):
     return values
 
 
-def load(split, fold):
-    loader = make_loader(split, fold=fold, task="detection", lag_ms=None, seed=SEED)
+def load(split, fold, lag_ms=None):
+    loader = make_loader(split, fold=fold, task="detection" if lag_ms is None else "anticipation", lag_ms=lag_ms, seed=SEED)
     data, meta = [], []
     for b in loader:
         data.append(features(b["x"].numpy()))

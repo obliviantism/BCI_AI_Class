@@ -8,20 +8,25 @@ from torch.nn import functional as F
 FREQS = (10, 20, 40, 60, 80, 100, 125)
 
 
-def tokens(x):
+def tokens(x, freqs=FREQS, *, edge_correct=False):
     """Window-only, unit-energy, 5-cycle Morlet power, channel-major inside tokens."""
     z = x.numpy().astype(np.float64)
     z = (z-z.mean(-1, keepdims=True)) / z.std(-1, keepdims=True).clip(1e-8)
     bands = []
-    for hz in FREQS:
+    for hz in freqs:
         sigma = 5/(2*np.pi*hz)
         radius = int(np.ceil(5*sigma*500))
         t = np.arange(-radius, radius+1)/500
         w = np.exp(2j*np.pi*hz*t - .5*(t/sigma)**2)
         w /= np.linalg.norm(w)
         values = fftconvolve(z, w[None,None,:], mode="same", axes=-1)
-        bands.append((abs(values)**2).reshape(len(x),64,10,100).mean(-1))
-    out = np.stack(bands, -1).transpose(0,2,1,3).reshape(len(x),10,448)
+        power = abs(values)**2
+        if edge_correct:
+            # Fraction of kernel energy supported by the observed 2-second signal.
+            support = fftconvolve(np.ones(1000), abs(w)**2, mode="same")
+            power /= support.clip(1e-8)
+        bands.append(power.reshape(len(x),64,10,100).mean(-1))
+    out = np.stack(bands, -1).transpose(0,2,1,3).reshape(len(x),10,64*len(freqs))
     return torch.from_numpy(out.astype(np.float32))
 
 
@@ -43,9 +48,9 @@ class LinearBlock(nn.Module):
 
 
 class IND(nn.Module):
-    def __init__(self):
+    def __init__(self, n_freqs=7):
         super().__init__()
-        self.embed = nn.Linear(448,32,bias=False)
+        self.embed = nn.Linear(64*n_freqs,32,bias=False)
         self.pos = nn.Parameter(.02*torch.randn(1,10,32))
         self.blocks = nn.Sequential(LinearBlock(),LinearBlock())
         self.head = nn.Linear(32,2)
