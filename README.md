@@ -134,3 +134,49 @@ subject = make_loader("cross_subject", fold=0, lag_ms=500)
 - 默认 anticipation，lag_ms 可选 0、250、500、750、1000、1500。0 ms 仍排除动作起点。模型只接收指定窗口的独立副本。所有标准化、频带功率和小波计算留给各模型在切窗后处理。
 - 缓存在 outputs/ajile_windows_v1/，每个锚点保存未经变换的 4.5 秒片段，按源文件大小、修改时间和通道列区分版本。可用 cache=False 跳过缓存。请勿直接将缓存片段送入预测模型。
 - [loader_checks.csv](data/processed/step4/loader_checks.csv) 按折、划分和任务统计加载结果。测试遍历所有输入，抽查 NWB 切片及决策时刻之后的扰动。该检查仅覆盖加载阶段，尚未验证模型特征、预测概率或上游滤波的因果性。
+
+## 第五步：实验 1 运动识别基线
+
+使用 PodcastECoG 环境，依赖见 [requirements-baselines.txt](requirements-baselines.txt)。在项目根目录执行以下命令，将重新训练并覆盖本地 outputs/experiment1/baselines 下的同名结果。
+
+```bash
+conda activate PodcastECoG
+python -W once scripts/run_baselines.py
+python -W once scripts/check_baselines.py
+```
+
+以动作或对照起点为零，输入 [−1,+1) 秒 ECoG。每通道去均值并加周期 Hann 窗，计算单侧周期图。按 0.5 Hz 频率间隔积分 [4,8)、[8,13)、[13,30)、[30,70)、[70,150) Hz，功率下限为 1e-12 µV²，取自然对数。按通道优先排列 320 个特征。仅在各训练集拟合 StandardScaler 和分类器，LR 使用 L2、C=1 和 lbfgs，LDA 使用 lsqr 和自动收缩。分类阈值固定为 0.5，AUROC 用连续决策分数计算。
+
+| 模型 | 五折平均 AUROC | 跨日 AUROC | 跨被试 AUROC |
+|---|---:|---:|---:|
+| LR | 0.827 | 0.758 | 0.473 |
+| LDA | 0.841 | 0.774 | 0.503 |
+
+验证折各自拟合静止阈值，合计 74 对，五折等权平均。最终模型在完整训练日 78 对上重新拟合。跨日 33 对来自 9 个有样本的小时，跨被试 13 对来自 6 个小时。按小时整块有放回重采样 2,000 次，两模型共享抽样，报告百分位区间。区间只反映当前记录内的变异。跨被试 LDA 全部判为运动，LR 仅判一个负例。识别窗包含运动后信息，不能据此推断提前预测能力。
+
+- fold_metrics.csv 和 test_metrics.csv 记录各折和独立测试的指标及混淆矩阵。predictions.csv 保留窗口、配对、标签、连续分数、概率和类别。
+- shuffle.csv 为训练日按小时整块随机交换配对标签后重新拟合的 100 次五折均值，作为诊断。config.json 记录运行参数。LR.joblib 和 LDA.joblib 包含标准化和分类器，需先调用 features 提取特征。
+- check_baselines.py 检查合成正弦波功率、逐窗预测和小时重采样区间，生成 detection.png。当前 Mac 的 PodcastECoG 环境对全 1 矩阵乘法也报告 RuntimeWarning。用 ajile 环境独立重拟合相同特征，所有折及测试集分类与 AUROC 一致，决策分数最大绝对差小于 5e-13。
+
+## 第六步：实验 1 的 EEGNet、IND 和四模型比较
+
+在 PodcastECoG 环境中使用 requirements-baselines.txt。先完成第五步，再从项目根目录运行下列命令。训练会覆盖 outputs/experiment1/deep 的同名结果。
+
+```bash
+python scripts/train_detection.py
+python scripts/compare_detection.py
+```
+
+- [motor_models.py](scripts/motor_models.py) 实现 EEGNet-8,2（3,122 参数）与浮点 IND（39,554 参数）。EEGNet 为本项目实现，输入为微伏时域信号，时间核长度 64，深度倍数 2，分离卷积核长度 16，平均池化 4 和 8，dropout 0.25。CPU 加速路径交换线性时空滤波顺序，利用窗口矩计算第一层批归一化统计量，以零填充 FFT 实现时间相关。训练前对比标准实现的输出和参数梯度，评估时用标准卷积重载权重复核。
+- IND 参考 BrainDistill §2.3、附录 A.3 和 A.5.3，从头训练，无教师或量化。窗口内逐通道 Z 标准化，5 周期单位能量复 Morlet 小波，中心频率 10、20、40、60、80、100、125 Hz，仅窗口外补零。模平方按 200 ms 分箱，10 × 448 输入投影至 32 维，加可学习位置编码，经过两层单头 ReLU 线性注意力和 128 维前馈层，残差后做 LayerNorm，时间平均后分类。仅最后线性层有偏置。周期数、截断至 ±5σ、单头和归一化位置为项目实现选择。
+- [train_detection.py](scripts/train_detection.py) 使用 Adam，学习率 0.003，批量 32，交叉熵，种子 17、29、43。每架构在 1 至 30 轮中选择三种子五折平均 AUROC 最高的最早轮次。EEGNet 选 23 轮，IND 选 27 轮。验证结果用于选轮，不是独立泛化估计。各种子从头在训练日 78 对上重训，固定阈值 0.5。配置、训练曲线、逐窗预测、各折各种子指标和六份权重保存在 outputs/experiment1/deep。
+- [compare_detection.py](scripts/compare_detection.py) 对照样本编号、标签和窗口边界。输出 outputs/experiment1/comparison.csv 和 comparison.png。按种子分别算指标后等权平均。每次重采样对所有模型和种子使用相同的小时块，再平均种子指标。95% 区间仅反映记录内小时块抽样变化。鉴于测试日已查看基线结果，此处用于课程对比。
+
+| 模型 | 五折平均 AUROC | 跨日 AUROC | 跨日平衡准确率 | 跨被试 AUROC |
+|---|---:|---:|---:|---:|
+| LR | 0.827 | 0.758 | 69.7% | 0.473 |
+| LDA | 0.841 | 0.774 | 69.7% | 0.503 |
+| EEGNet | 0.689 | 0.625 | 58.1% | 0.529 |
+| IND | 0.761 | 0.730 | 59.1% | 0.663 |
+
+IND 在种子 17 下跨日识别 33 次运动中仅检出 1 次，提示固定阈值的局限。跨被试仅有 13 对且电极为近似匹配，结果只作探索。后续实验需独立训练各提前量，不能用含动作后信号的识别结果代替预测。
