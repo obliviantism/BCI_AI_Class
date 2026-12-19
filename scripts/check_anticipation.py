@@ -21,7 +21,7 @@ def verify(lag):
     assert (df.prediction==(df.score>=0)).all()
     keys = ["session","pair_id","fold","split","y","hour","anchor_s"]
     ref = df[df.model=="LR"].set_index(keys).sort_index().index
-    assert ref.is_unique and len(ref)==240
+    assert ref.is_unique and len(ref)==92 + sum(len(AJILEDataset("validation",fold=f,lag_ms=lag)) for f in range(1,6))
     for _,g in df.groupby(["model","seed"]):
         assert g.set_index(keys).sort_index().index.equals(ref)
     rng = np.random.default_rng(17)
