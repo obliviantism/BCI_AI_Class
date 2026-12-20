@@ -1,5 +1,5 @@
-# Step 4 only. Tested with Python 3.10 in PodcastECoG.
+# AJILE12 loader, ajile (Python 3.11)
 torch==2.11.0
-numpy==2.2.6
-pandas==2.3.3
+numpy==2.4.6
+pandas==3.1.1
 h5py==3.16.0

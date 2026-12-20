@@ -1,13 +1,8 @@
 # AJILE12 coursework and exploratory notebook, using the ajile Python 3.11 environment.
 # For the Brunton Dashboard, build the NWBWidgets wheel with codes/buildNwbwidgets.py.
-numpy==2.4.6
-scipy==1.17.1
-pandas==3.1.1
-matplotlib==3.11.2
-h5py==3.16.0
+-r requirements-baselines.txt
 hdmf==6.2.0
 pynwb==4.2.0
-joblib==1.6.0
 
 lazy_ops==0.2.0
 ndx-events==0.2.1

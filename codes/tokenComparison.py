@@ -1,12 +1,7 @@
-"""AJILE12 detection, single training day. Run in ajile with umap-learn. Set ECOG_PYTHON to override the PyTorch interpreter."""
+"""AJILE12 detection, single training day. Run in ajile with umap-learn."""
 import numpy as np
 import pandas as pd
-import os
-import sys
-import subprocess
-import tempfile
 from pathlib import Path
-from importlib.util import find_spec
 from scipy.signal import stft
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
@@ -69,16 +64,6 @@ def project(x, n):
     if n == len(x):
         return train
     return np.vstack((train,reducer.transform(x[n:])))
-
-
-def load_features():
-    if find_spec("torch") and "ECOG_PYTHON" not in os.environ:
-        return extract()
-    python = os.environ.get("ECOG_PYTHON", Path(sys.prefix).parent/"PodcastECoG/bin/python")
-    with tempfile.TemporaryDirectory() as folder:
-        subprocess.run([python, __file__, "--extract", folder], check=True)
-        with np.load(Path(folder)/"features.npz") as data:
-            return pd.read_csv(Path(folder)/"samples.csv"), [data[key] for key in NAMES]
 
 
 def report(meta, arrays, independent=False):
@@ -145,13 +130,7 @@ def report(meta, arrays, independent=False):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--extract"]:
-        folder = Path(sys.argv[2])
-        meta, arrays = extract()
-        meta.to_csv(folder/"samples.csv", index=False)
-        np.savez(folder/"features.npz", **dict(zip(NAMES, arrays)))
-        sys.exit(0)
     OUT.mkdir(exist_ok=True)
-    data = load_features()
+    data = extract()
     report(*data)
     report(*data, independent=True)

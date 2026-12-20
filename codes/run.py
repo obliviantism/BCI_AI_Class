@@ -1,4 +1,4 @@
-"""Run from BCI_AI_Class with the existing PodcastECoG interpreter.
+"""Run from BCI_AI_Class with the ajile environment.
 Usage: python codes/run.py --root /Users/czh/codes/BCI_AI_Class
 Requires the original scripts and step2/step3. No original files are modified.
 """

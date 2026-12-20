@@ -32,6 +32,7 @@
 
 ```bash
 conda activate ajile
+python -m pip install -r requirements-ajile.txt
 python codes/inspectNwb.py
 ```
 
@@ -117,10 +118,10 @@ python codes/inspectNwb.py
 
 ## 第四步：统一 Dataset 和 DataLoader
 
-从项目根目录运行。本机已使用 PodcastECoG 环境验证，单独配置加载环境可参考 [requirements-loader.txt](requirements-loader.txt)。默认使用单进程，本机沙箱禁止启动 torch_shm_manager。允许共享内存的环境可用 `python codes/checkWindows.py --workers 2` 额外检查多进程。
+从项目根目录运行。在 ajile 环境中运行，加载依赖见 [requirements-loader.txt](requirements-loader.txt)。默认使用单进程，本机沙箱禁止启动 torch_shm_manager。允许共享内存的环境可用 `python codes/checkWindows.py --workers 2` 额外检查多进程。
 
 ```bash
-conda activate PodcastECoG
+conda activate ajile
 python codes/windows.py  # 可选，预先缓存原始片段
 python codes/checkWindows.py
 ```
@@ -150,10 +151,10 @@ subject = make_loader("cross_subject", fold=0, lag_ms=500)
 
 ## 第五步：实验 1 运动识别基线
 
-使用 PodcastECoG 环境，依赖见 [requirements-baselines.txt](requirements-baselines.txt)。在项目根目录执行以下命令，将重新训练并覆盖本地 outputs/experiment1/baselines 下的同名结果。
+使用 ajile 环境，依赖见 [requirements-baselines.txt](requirements-baselines.txt)。在项目根目录执行以下命令，将重新训练并覆盖本地 outputs/experiment1/baselines 下的同名结果。
 
 ```bash
-conda activate PodcastECoG
+conda activate ajile
 python -W once codes/detectionBaselines.py
 python -W once codes/detectionCheck.py
 ```
@@ -169,11 +170,11 @@ python -W once codes/detectionCheck.py
 
 - fold_metrics.csv 和 test_metrics.csv 记录各折和独立测试的指标及混淆矩阵。predictions.csv 保留窗口、配对、标签、连续分数、概率和类别。
 - shuffle.csv 为训练日按小时整块随机交换配对标签后重新拟合的 100 次五折均值，作为诊断。config.json 记录运行参数。LR.joblib 和 LDA.joblib 包含标准化和分类器，需先调用 features 提取特征。
-- detectionCheck.py 检查合成正弦波功率、逐窗预测和小时重采样区间，生成 detection.png。当前 Mac 的 PodcastECoG 环境对全 1 矩阵乘法也报告 RuntimeWarning。用 ajile 环境独立重拟合相同特征，所有折及测试集分类与 AUROC 一致，决策分数最大绝对差小于 5e-13。
+- detectionCheck.py 检查合成正弦波功率、逐窗预测和小时重采样区间，生成 detection.png。
 
 ## 第六步：实验 1 的 EEGNet、IND 和四模型比较
 
-在 PodcastECoG 环境中使用 requirements-baselines.txt。先完成第五步，再从项目根目录运行下列命令。训练会覆盖 outputs/experiment1/deep 的同名结果。
+在 ajile 环境中使用 requirements-baselines.txt。先完成第五步，再从项目根目录运行下列命令。训练会覆盖 outputs/experiment1/deep 的同名结果。
 
 ```bash
 python codes/detectionTrain.py
@@ -196,7 +197,7 @@ IND 在种子 17 下跨日识别 33 次运动中仅检出 1 次，提示固定�
 
 ## 第七步：实验 2 运动提前预测
 
-使用与实验 1 相同的 PodcastECoG 环境及 requirements-baselines.txt。从项目根目录按顺序运行，结果写入 outputs/experiment2，不覆盖实验 1。训练脚本可加 `--lags 500` 单独重跑某个提前量，汇总脚本要求所有提前量均完成。
+使用与实验 1 相同的 ajile 环境及 requirements-baselines.txt。从项目根目录按顺序运行，结果写入 outputs/experiment2，不覆盖实验 1。训练脚本可加 `--lags 500` 单独重跑某个提前量，汇总脚本要求所有提前量均完成。
 
 ```bash
 python -W once codes/anticipationTrain.py
@@ -249,7 +250,7 @@ performance.csv 为各条件表现。seed_differences.csv 与 contrasts.csv 给�
 
 ## 扩展复验：双日训练
 
-在原项目根目录使用 PodcastECoG 环境。现有结果保存在 outputs/multiday/outputs，原单日输出不变。以下第一条命令只重算比较表和图，第二条会在新目录重新准备数据并训练全部模型，需保留原始 NWB、单日样本表及原实验输出。
+在原项目根目录使用 ajile 环境。现有结果保存在 outputs/multiday/outputs，原单日输出不变。以下第一条命令只重算比较表和图，第二条会在新目录重新准备数据并训练全部模型，需保留原始 NWB、单日样本表及原实验输出。
 
 ```bash
 python codes/compare.py
@@ -260,3 +261,7 @@ python codes/run.py --out outputs/multiday_repeat
 - 测试使用原 ses-4 的 33 对和 sub-02 ses-3 的 13 对。新增日期晚于同被试测试日，属于跨日留出复验。测试集已在单日实验中使用，不能作为全新独立验证。样本规模、训练日分布和选定轮数同时变化。
 - training_gain.csv 按同一测试样本和种子比较双日减单日 AUROC，识别用 lag_ms=-1，提前预测用真实毫秒数。每次按小时整块配对抽样，共 2,000 次。training_gain.png 展示提前预测；removal_change.png 和 contrast_change.csv 对照消融。所有区间为逐项区间，不校正多重比较。outputs 下文件为本地结果，Git 默认忽略。
 - 跨日识别 EEGNet 从 0.625 升至 0.769，IND 从 0.730 升至 0.773。跨日提前 500 ms 时 IND 为 0.479，LR 为 0.511，差值 −0.032（95% 区间 −0.181 至 +0.123）。同一提前量移除 10 Hz 的完整减消融差由 +0.122 变为 −0.043，原方向未复现。提前 1500 ms 的 4 Hz 增益为 +0.089，但模型本身 AUROC 0.579 的区间仍包含 0.5。
+
+### Tokenization 对比
+
+在 ajile 环境中运行 `python codes/tokenComparison.py`。特征提取和 UMAP 使用同一个解释器，依赖实验 1 的 `outputs/experiment1/deep/EEGNet_17.pt`，结果写入 `outputs/tokenComparison/`。
