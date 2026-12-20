@@ -8,10 +8,23 @@
 |---|---|
 | `data/raw/` | 原始 NWB 文件，保留下载时的文件名，仅在本地存放 |
 | `data/processed/` | 已核对的 [sub-01_ses-3 动作事件表](data/processed/sub-01_ses-3_reaches.csv) 和后续预处理数据。新增文件建议带上被试和 session 编号 |
-| `scripts/` | 项目脚本，包括 NWB 检查和仪表盘依赖构建 |
+| `codes/` | 项目脚本，包括 NWB 检查和仪表盘依赖构建 |
 | `external/ajile12-nwb-data/` | AJILE12 配套代码、示例 notebook 和仪表盘 |
 | `docs/` | 课程指南在 [course](docs/course/)，提案在 [proposal](docs/proposal/)，论文和文献表在 [references](docs/references/) |
 | `outputs/` | 本地实验结果。建议按实验名分目录存放指标、图和模型权重 |
+
+### 脚本导航
+
+在项目根目录运行下列入口。每一步的环境、前置条件和完整命令见后文。
+
+| 阶段 | 主要脚本 |
+|---|---|
+| 数据准备 | `inspectNwb.py` → `verifyEvents.py` → `matchRest.py` → `windows.py` |
+| 共享模型 | `ecog.py` 定义 EEGNet 和 IND |
+| 1 · 运动识别 | `detectionBaselines.py` → `detectionTrain.py` → `detectionReport.py` |
+| 2 · 提前预测 | `anticipationTrain.py`，腕速与标签打乱对照分别用 `anticipationPose.py` 和 `anticipationShuffle.py` |
+| 3 · 频率消融 | `ablationTrain.py` → `ablationCheck.py` → `ablationReport.py` |
+| 双日复验 | `run.py` 运行实验，`compare.py` 比较训练规模，`figures.py` 绘制默认双日结果图 |
 
 ## 快速检查
 
@@ -19,14 +32,14 @@
 
 ```bash
 conda activate ajile
-python scripts/inspect_nwb.py
+python codes/inspectNwb.py
 ```
 
 脚本默认只读打开 `sub-01_ses-3`，打印信号形状、采样率和动作事件。使用 [离线仪表盘](external/ajile12-nwb-data/offline_dashboard.ipynb) 时，将工作目录设为该 notebook 所在目录。
 
 ## 第二步：核对电极与事件时间戳
 
-在 `ajile` 环境中运行 `python scripts/verify_ajile.py`。脚本只读打开三份 NWB，全部通过后重新生成以下四张表。索引均从 0 开始。
+在 `ajile` 环境中运行 `python codes/verifyEvents.py`。脚本只读打开三份 NWB，全部通过后重新生成以下四张表。索引均从 0 开始。
 
 | 表 | 后续用法 |
 |---|---|
@@ -84,7 +97,7 @@ python scripts/inspect_nwb.py
 
 ## 第三步：构建静止负样本
 
-在 ajile 环境中依次运行 `python scripts/build_rest.py` 和 `python scripts/check_rest.py`。需先生成第二步的事件和通道表。输出为索引清单，读取信号时仍使用原 NWB 和 channels64.csv。
+在 ajile 环境中依次运行 `python codes/matchRest.py` 和 `python codes/checkRest.py`。需先生成第二步的事件和通道表。输出为索引清单，读取信号时仍使用原 NWB 和 channels64.csv。
 
 | 文件 | 用途 |
 |---|---|
@@ -104,16 +117,16 @@ python scripts/inspect_nwb.py
 
 ## 第四步：统一 Dataset 和 DataLoader
 
-从项目根目录运行。本机已使用 PodcastECoG 环境验证，单独配置加载环境可参考 [requirements-loader.txt](requirements-loader.txt)。默认使用单进程，本机沙箱禁止启动 torch_shm_manager。允许共享内存的环境可用 `python scripts/check_dataset.py --workers 2` 额外检查多进程。
+从项目根目录运行。本机已使用 PodcastECoG 环境验证，单独配置加载环境可参考 [requirements-loader.txt](requirements-loader.txt)。默认使用单进程，本机沙箱禁止启动 torch_shm_manager。允许共享内存的环境可用 `python codes/checkWindows.py --workers 2` 额外检查多进程。
 
 ```bash
 conda activate PodcastECoG
-python scripts/ajile_dataset.py  # 可选，预先缓存原始片段
-python scripts/check_dataset.py
+python codes/windows.py  # 可选，预先缓存原始片段
+python codes/checkWindows.py
 ```
 
 ```python
-from scripts.ajile_dataset import make_loader
+from codes.windows import make_loader
 
 train = make_loader("train", fold=1, lag_ms=500, batch_size=32, seed=17)
 valid = make_loader("validation", fold=1, lag_ms=500)
@@ -141,8 +154,8 @@ subject = make_loader("cross_subject", fold=0, lag_ms=500)
 
 ```bash
 conda activate PodcastECoG
-python -W once scripts/run_baselines.py
-python -W once scripts/check_baselines.py
+python -W once codes/detectionBaselines.py
+python -W once codes/detectionCheck.py
 ```
 
 以动作或对照起点为零，输入 [−1,+1) 秒 ECoG。每通道去均值并加周期 Hann 窗，计算单侧周期图。按 0.5 Hz 频率间隔积分 [4,8)、[8,13)、[13,30)、[30,70)、[70,150) Hz，功率下限为 1e-12 µV²，取自然对数。按通道优先排列 320 个特征。仅在各训练集拟合 StandardScaler 和分类器，LR 使用 L2、C=1 和 lbfgs，LDA 使用 lsqr 和自动收缩。分类阈值固定为 0.5，AUROC 用连续决策分数计算。
@@ -156,21 +169,21 @@ python -W once scripts/check_baselines.py
 
 - fold_metrics.csv 和 test_metrics.csv 记录各折和独立测试的指标及混淆矩阵。predictions.csv 保留窗口、配对、标签、连续分数、概率和类别。
 - shuffle.csv 为训练日按小时整块随机交换配对标签后重新拟合的 100 次五折均值，作为诊断。config.json 记录运行参数。LR.joblib 和 LDA.joblib 包含标准化和分类器，需先调用 features 提取特征。
-- check_baselines.py 检查合成正弦波功率、逐窗预测和小时重采样区间，生成 detection.png。当前 Mac 的 PodcastECoG 环境对全 1 矩阵乘法也报告 RuntimeWarning。用 ajile 环境独立重拟合相同特征，所有折及测试集分类与 AUROC 一致，决策分数最大绝对差小于 5e-13。
+- detectionCheck.py 检查合成正弦波功率、逐窗预测和小时重采样区间，生成 detection.png。当前 Mac 的 PodcastECoG 环境对全 1 矩阵乘法也报告 RuntimeWarning。用 ajile 环境独立重拟合相同特征，所有折及测试集分类与 AUROC 一致，决策分数最大绝对差小于 5e-13。
 
 ## 第六步：实验 1 的 EEGNet、IND 和四模型比较
 
 在 PodcastECoG 环境中使用 requirements-baselines.txt。先完成第五步，再从项目根目录运行下列命令。训练会覆盖 outputs/experiment1/deep 的同名结果。
 
 ```bash
-python scripts/train_detection.py
-python scripts/compare_detection.py
+python codes/detectionTrain.py
+python codes/detectionReport.py
 ```
 
-- [motor_models.py](scripts/motor_models.py) 实现 EEGNet-8,2（3,122 参数）与浮点 IND（39,554 参数）。EEGNet 为本项目实现，输入为微伏时域信号，时间核长度 64，深度倍数 2，分离卷积核长度 16，平均池化 4 和 8，dropout 0.25。CPU 加速路径交换线性时空滤波顺序，利用窗口矩计算第一层批归一化统计量，以零填充 FFT 实现时间相关。训练前对比标准实现的输出和参数梯度，评估时用标准卷积重载权重复核。
+- [ecog.py](codes/ecog.py) 实现 EEGNet-8,2（3,122 参数）与浮点 IND（39,554 参数）。EEGNet 为本项目实现，输入为微伏时域信号，时间核长度 64，深度倍数 2，分离卷积核长度 16，平均池化 4 和 8，dropout 0.25。CPU 加速路径交换线性时空滤波顺序，利用窗口矩计算第一层批归一化统计量，以零填充 FFT 实现时间相关。训练前对比标准实现的输出和参数梯度，评估时用标准卷积重载权重复核。
 - IND 参考 BrainDistill §2.3、附录 A.3 和 A.5.3，从头训练，无教师或量化。窗口内逐通道 Z 标准化，5 周期单位能量复 Morlet 小波，中心频率 10、20、40、60、80、100、125 Hz，仅窗口外补零。模平方按 200 ms 分箱，10 × 448 输入投影至 32 维，加可学习位置编码，经过两层单头 ReLU 线性注意力和 128 维前馈层，残差后做 LayerNorm，时间平均后分类。仅最后线性层有偏置。周期数、截断至 ±5σ、单头和归一化位置为项目实现选择。
-- [train_detection.py](scripts/train_detection.py) 使用 Adam，学习率 0.003，批量 32，交叉熵，种子 17、29、43。每架构在 1 至 30 轮中选择三种子五折平均 AUROC 最高的最早轮次。EEGNet 选 23 轮，IND 选 27 轮。验证结果用于选轮，不是独立泛化估计。各种子从头在训练日 78 对上重训，固定阈值 0.5。配置、训练曲线、逐窗预测、各折各种子指标和六份权重保存在 outputs/experiment1/deep。
-- [compare_detection.py](scripts/compare_detection.py) 对照样本编号、标签和窗口边界。输出 outputs/experiment1/comparison.csv 和 comparison.png。按种子分别算指标后等权平均。每次重采样对所有模型和种子使用相同的小时块，再平均种子指标。95% 区间仅反映记录内小时块抽样变化。鉴于测试日已查看基线结果，此处用于课程对比。
+- [detectionTrain.py](codes/detectionTrain.py) 使用 Adam，学习率 0.003，批量 32，交叉熵，种子 17、29、43。每架构在 1 至 30 轮中选择三种子五折平均 AUROC 最高的最早轮次。EEGNet 选 23 轮，IND 选 27 轮。验证结果用于选轮，不是独立泛化估计。各种子从头在训练日 78 对上重训，固定阈值 0.5。配置、训练曲线、逐窗预测、各折各种子指标和六份权重保存在 outputs/experiment1/deep。
+- [detectionReport.py](codes/detectionReport.py) 对照样本编号、标签和窗口边界。输出 outputs/experiment1/comparison.csv 和 comparison.png。按种子分别算指标后等权平均。每次重采样对所有模型和种子使用相同的小时块，再平均种子指标。95% 区间仅反映记录内小时块抽样变化。鉴于测试日已查看基线结果，此处用于课程对比。
 
 | 模型 | 五折平均 AUROC | 跨日 AUROC | 跨日平衡准确率 | 跨被试 AUROC |
 |---|---:|---:|---:|---:|
@@ -186,11 +199,11 @@ IND 在种子 17 下跨日识别 33 次运动中仅检出 1 次，提示固定�
 使用与实验 1 相同的 PodcastECoG 环境及 requirements-baselines.txt。从项目根目录按顺序运行，结果写入 outputs/experiment2，不覆盖实验 1。训练脚本可加 `--lags 500` 单独重跑某个提前量，汇总脚本要求所有提前量均完成。
 
 ```bash
-python -W once scripts/train_anticipation.py
-python -W once scripts/anticipation_controls.py
-python scripts/shuffle_anticipation.py
-python -W once scripts/check_anticipation.py
-python scripts/report_anticipation.py
+python -W once codes/anticipationTrain.py
+python -W once codes/anticipationPose.py
+python codes/anticipationShuffle.py
+python -W once codes/anticipationCheck.py
+python codes/anticipationReport.py
 ```
 
 ### 取窗与模型选择
@@ -217,9 +230,9 @@ python scripts/report_anticipation.py
 在实验 2 完成后使用相同环境运行下列命令。需要 outputs/experiment2 各提前量的 config.json、predictions.csv，以及腕速对照 pose_predictions.csv。输出在 outputs/experiment3。
 
 ```bash
-python scripts/train_ablation.py
-python scripts/check_ablation.py
-python scripts/report_ablation.py
+python codes/ablationTrain.py
+python codes/ablationCheck.py
+python codes/ablationReport.py
 ```
 
 每个提前量沿用实验 2 的训练日选轮结果，依次为 16、26、26、20、29、26 轮。不为每种消融重新选轮。完整训练日 78 对，跨日测试 33 对，跨被试测试 13 对。每个条件使用 17、29、43 三个种子从头训练。六个提前量各 15 种配置，共 270 个模型。各子目录保留配置、权重、逐窗概率和指标。
@@ -239,8 +252,8 @@ performance.csv 为各条件表现。seed_differences.csv 与 contrasts.csv 给�
 在原项目根目录使用 PodcastECoG 环境。现有结果保存在 outputs/multiday/outputs，原单日输出不变。以下第一条命令只重算比较表和图，第二条会在新目录重新准备数据并训练全部模型，需保留原始 NWB、单日样本表及原实验输出。
 
 ```bash
-python scripts/compare_multiday.py
-python scripts/run_multiday.py --out outputs/multiday_repeat
+python codes/compare.py
+python codes/run.py --out outputs/multiday_repeat
 ```
 
 - sub-01 ses-3 保留 78 对，ses-5 的 199 次动作中成功配对 132 次，合计 210 对。沿用原训练日的各折速度阈值和 64 通道，两个训练日各按原始事件顺序分五块，同编号块共同验证。ses-7 的 ECoG 仅 27,858,793 点，按标称起点 0 和 500 Hz 换算只到 15.48 小时，最后动作起点为 23.83 小时，未采用未经证实的时间偏移。

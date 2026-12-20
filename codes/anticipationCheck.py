@@ -4,11 +4,11 @@ import joblib
 import numpy as np
 import pandas as pd
 import torch
-from ajile_dataset import LAGS, AJILEDataset, read_context
-from motor_models import EEGNet, IND, tokens
-from run_baselines import features
-from train_anticipation import OUT
-from train_detection import SEEDS
+from windows import LAGS, AJILEDataset, read_context
+from ecog import EEGNet, IND, tokens
+from detectionBaselines import features
+from anticipationTrain import OUT
+from detectionTrain import SEEDS
 
 
 def verify(lag):
@@ -35,7 +35,7 @@ def verify(lag):
             ctx = read_context(ds.src,k)
             stop = int(row.stop_sample)-k+1750
             ctx[:,stop:] = rng.normal(0,1e4,ctx[:,stop:].shape)
-            with patch("ajile_dataset.read_context",return_value=ctx):
+            with patch("windows.read_context",return_value=ctx):
                 altered.append(ds[i]["x"])
         after = torch.stack(altered)
         assert torch.equal(x,after)

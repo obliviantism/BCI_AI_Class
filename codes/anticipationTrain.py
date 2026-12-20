@@ -4,9 +4,9 @@ import joblib
 import pandas as pd
 import torch
 from threadpoolctl import threadpool_limits
-from ajile_dataset import LAGS, ROOT
-from train_detection import main as deep
-from run_baselines import fit, predict, load, metrics
+from windows import LAGS, ROOT
+from detectionTrain import main as deep
+from detectionBaselines import fit, predict, load, metrics
 
 OUT = ROOT/"outputs/experiment2"
 

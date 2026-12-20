@@ -4,8 +4,8 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from train_ablation import PREV, OUT, LAGS, SEEDS, FREQS, CONDITIONS, ADDS
-from run_baselines import bootstrap, metrics
+from ablationTrain import PREV, OUT, LAGS, SEEDS, FREQS, CONDITIONS, ADDS
+from detectionBaselines import bootstrap, metrics
 
 SPLITS = {"cross_day":"Cross-day · 33 pairs", "cross_subject":"Cross-subject · 13 pairs"}
 

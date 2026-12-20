@@ -13,7 +13,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
-from ajile_dataset import ROOT, make_loader
+from windows import ROOT, make_loader
 
 OUT = ROOT / "outputs/experiment1/baselines"
 BANDS = ((4, 8), (8, 13), (13, 30), (30, 70), (70, 150))

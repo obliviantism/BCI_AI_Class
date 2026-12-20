@@ -2,7 +2,7 @@
 import h5py
 import numpy as np
 import pandas as pd
-from build_rest import DATA, BASE, OUT, TRAIN, LAGS
+from matchRest import DATA, BASE, OUT, TRAIN, LAGS
 
 
 def main():

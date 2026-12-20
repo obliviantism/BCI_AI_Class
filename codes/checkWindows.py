@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from ajile_dataset import DATA, LAGS, ROOT, AJILEDataset, make_loader, crop, read_context
+from windows import DATA, LAGS, ROOT, AJILEDataset, make_loader, crop, read_context
 
 
 def main():

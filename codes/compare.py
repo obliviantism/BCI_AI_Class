@@ -7,8 +7,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from ajile_dataset import LAGS
-from run_baselines import bootstrap,metrics
+from windows import LAGS
+from detectionBaselines import bootstrap,metrics
 
 KEYS = ["session","pair_id","hour","y","start_sample","stop_sample","seed"]
 NAMES = ["LR","LDA","EEGNet","IND"]

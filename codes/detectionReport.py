@@ -5,9 +5,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
-from train_detection import OUT, SEEDS, prepare, evaluate
-from motor_models import EEGNet, IND
-from run_baselines import bootstrap,metrics
+from detectionTrain import OUT, SEEDS, prepare, evaluate
+from ecog import EEGNet, IND
+from detectionBaselines import bootstrap,metrics
 
 ORDER = ["LR","LDA","EEGNet","IND"]
 SPLITS = ["validation","cross_day","cross_subject"]

@@ -3,9 +3,9 @@ import h5py
 import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
-from ajile_dataset import DATA, MANIFEST, LAGS
-from train_anticipation import OUT
-from run_baselines import fit, metrics, predict, load, shuffle_control
+from windows import DATA, MANIFEST, LAGS
+from anticipationTrain import OUT
+from detectionBaselines import fit, metrics, predict, load, shuffle_control
 
 
 def history(xy, meta, lag):

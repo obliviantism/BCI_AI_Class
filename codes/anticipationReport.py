@@ -4,10 +4,10 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from train_anticipation import OUT
-from ajile_dataset import LAGS
-from run_baselines import bootstrap, metrics
-from compare_detection import summarize, ORDER
+from anticipationTrain import OUT
+from windows import LAGS
+from detectionBaselines import bootstrap, metrics
+from detectionReport import summarize, ORDER
 
 
 def primary(df):

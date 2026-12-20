@@ -3,10 +3,10 @@ import argparse
 import json
 import pandas as pd
 import torch
-from ajile_dataset import ROOT, LAGS, AJILEDataset
-from motor_models import IND, FREQS, tokens
-from train_detection import train, evaluate, record, SEEDS
-from run_baselines import metrics
+from windows import ROOT, LAGS, AJILEDataset
+from ecog import IND, FREQS, tokens
+from detectionTrain import train, evaluate, record, SEEDS
+from detectionBaselines import metrics
 
 OUT = ROOT/"outputs/experiment3"
 PREV = ROOT/"outputs/experiment2"

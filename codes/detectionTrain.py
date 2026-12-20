@@ -4,9 +4,9 @@ import numpy as np
 import pandas as pd
 import torch
 from sklearn.metrics import roc_auc_score
-from ajile_dataset import ROOT, AJILEDataset
-from motor_models import EEGNet, FastEEGNet, IND, moments, tokens
-from run_baselines import metrics
+from windows import ROOT, AJILEDataset
+from ecog import EEGNet, FastEEGNet, IND, moments, tokens
+from detectionBaselines import metrics
 
 OUT = ROOT/"outputs/experiment1/deep"
 SEEDS = (17,29,43)

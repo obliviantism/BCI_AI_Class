@@ -1,4 +1,4 @@
-"""Pair AJILE12 reaches with quiet controls. Run after verify_ajile.py."""
+"""Pair AJILE12 reaches with quiet controls. Run after verifyEvents.py."""
 from functools import lru_cache
 from pathlib import Path
 

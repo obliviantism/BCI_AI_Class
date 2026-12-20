@@ -10,7 +10,7 @@ from matplotlib.lines import Line2D
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.colors import LinearSegmentedColormap
 from scipy.stats import gaussian_kde
-from run_baselines import bootstrap,metrics
+from detectionBaselines import bootstrap,metrics
 
 root=Path(__file__).resolve().parents[1]/'outputs/multiday/outputs'
 out=root/'figures'

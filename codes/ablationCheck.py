@@ -2,8 +2,8 @@
 import numpy as np
 import pandas as pd
 import torch
-from ajile_dataset import read_context, crop
-from train_ablation import (IND, LAGS, FREQS, LOW, SEEDS, OUT, PREV, CONDITIONS, AJILEDataset,
+from windows import read_context, crop
+from ablationTrain import (IND, LAGS, FREQS, LOW, SEEDS, OUT, PREV, CONDITIONS, AJILEDataset,
                             transform, masked, evaluate, tokens)
 
 

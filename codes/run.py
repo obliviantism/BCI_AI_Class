@@ -1,5 +1,5 @@
 """Run from BCI_AI_Class with the existing PodcastECoG interpreter.
-Usage: python scripts/run_multiday.py --root /Users/czh/codes/BCI_AI_Class
+Usage: python codes/run.py --root /Users/czh/codes/BCI_AI_Class
 Requires the original scripts and step2/step3. No original files are modified.
 """
 import argparse
@@ -21,38 +21,38 @@ def adapt(code):
         ('read_context(self.src, k, self.cache)', 'read_context(self.sources[row.session], k, self.cache)')]
     for before,after in changes:
         if code.count(before)!=1:
-            raise RuntimeError("Unexpected ajile_dataset.py revision: "+before)
+            raise RuntimeError("Unexpected windows.py revision: "+before)
         code=code.replace(before,after)
     return code.replace('SESSIONS = {','TRAIN_DAYS = '+repr(DAYS)+'\nSESSIONS = {')
 
 
 def layout(root,out):
-    src=root/'scripts'
-    if not (src/'ajile_dataset.py').is_file():
+    src=root/'codes'
+    if not (src/'windows.py').is_file():
         raise FileNotFoundError(f"Missing original project under {root}")
     if out.exists():
         raise FileExistsError("Use a new --out directory to protect prior results")
     for s in DAYS+TEST:
         if not (root/'data/raw'/f'{s}_behavior+ecephys.nwb').is_file():
             raise FileNotFoundError(s)
-    code=adapt((src/'ajile_dataset.py').read_text())
-    compile(code,'ajile_dataset.py','exec')
+    code=adapt((src/'windows.py').read_text())
+    compile(code,'windows.py','exec')
     out.mkdir(parents=True)
     dest=out/'scripts'
     dest.mkdir()
     for p in src.glob('*.py'):
         shutil.copy2(p,dest/p.name)
-    (dest/'ajile_dataset.py').write_text(code)
+    (dest/'windows.py').write_text(code)
     (out/'data/processed/step2').mkdir(parents=True)
     (out/'data/processed/step3').mkdir()
     # Scope label-swap masks by session as well as hour in the pooled data.
-    base=dest/'run_baselines.py'
+    base=dest/'detectionBaselines.py'
     text=base.read_text().replace('flip = rng.integers(2, size=24)', 'flip = rng.integers(2, size=72)')
     for v in ('train','val'):
         text=text.replace('flip['+v+'.hour.to_numpy()]',
                           'flip['+v+'.hour.to_numpy()+24*'+v+'.session.map('+repr(dict(zip(DAYS,range(3))))+').to_numpy()]')
     base.write_text(text)
-    deep=dest/'shuffle_anticipation.py'
+    deep=dest/'anticipationShuffle.py'
     text=deep.read_text().replace('rng.integers(2,size=24)','rng.integers(2,size=72)')
     for v in ('tr','val'):
         text=text.replace('flip['+v+'.hour.to_numpy()]',
@@ -93,8 +93,8 @@ def prepare(root,out):
     import h5py
     import numpy as np
     import pandas as pd
-    import verify_ajile as verify
-    from build_rest import Day,blocks
+    import verifyEvents as verify
+    from matchRest import Day,blocks
     base=root/'data/processed'
     target=out/'data/processed'
     channels=pd.read_csv(base/'step2/channels64.csv')
@@ -148,7 +148,7 @@ def prepare(root,out):
         else:
             assert (df.split.eq('validation')==df.block.eq(df.fold)).all()
         df.to_csv(target/'step3'/file,index=False)
-    import ajile_dataset as data
+    import windows as data
     for fold in range(6):
         for split in (['train','validation'] if fold else ['train','cross_day','cross_subject']):
             ds=data.AJILEDataset(split,fold=fold,lag_ms=500)
@@ -156,25 +156,43 @@ def prepare(root,out):
             for idx in ds.rows.groupby('session').head(1).index:
                 r=ds[idx]
                 assert r['x'].shape==(64,1000)
-    subprocess.run([sys.executable,"scripts/check_dataset.py"],cwd=out,check=True)
+    subprocess.run([sys.executable,"scripts/checkWindows.py"],cwd=out,check=True)
     print("Expanded training pairs:",sum(len(d[d.split=='train']) for d in final)//2,flush=True)
 
 
 def run(root,out):
     env=dict(os.environ,MPLCONFIGDIR=str(out/'mpl'),PYTHONNOUSERSITE='1')
-    for script in ['run_baselines','check_baselines','train_detection','compare_detection',
-                   'train_anticipation','check_anticipation','report_anticipation',
-                   'train_ablation','check_ablation','report_ablation']:
-        if script=='check_anticipation':
+    # Existing output snapshots keep their original module names on resume.
+    legacy = (out/'scripts/run_baselines.py').is_file()
+    aliases = {
+        'detectionBaselines': 'run_baselines',
+        'detectionCheck': 'check_baselines',
+        'detectionTrain': 'train_detection',
+        'detectionReport': 'compare_detection',
+        'anticipationTrain': 'train_anticipation',
+        'anticipationShuffle': 'shuffle_anticipation',
+        'anticipationCheck': 'check_anticipation',
+        'anticipationReport': 'report_anticipation',
+        'ablationTrain': 'train_ablation',
+        'ablationCheck': 'check_ablation',
+        'ablationReport': 'report_ablation'
+    } if legacy else {}
+    baseline = aliases.get("detectionBaselines", "detectionBaselines")
+    shuffle = aliases.get("anticipationShuffle", "anticipationShuffle")
+    for script in ['detectionBaselines','detectionCheck','detectionTrain','detectionReport',
+                   'anticipationTrain','anticipationCheck','anticipationReport',
+                   'ablationTrain','ablationCheck','ablationReport']:
+        if script=='anticipationCheck':
             # Run speed control with all training sessions pooled by lag.
             subprocess.run([sys.executable,'-W','once','scripts/pooled_pose.py'],cwd=out,env=env,check=True)
             subprocess.run([sys.executable,'-W','once','-c',
-                            "import sys; sys.path.insert(0,'scripts'); from run_baselines import load,shuffle_control; shuffle_control([(load('train',f,500),load('validation',f,500)) for f in range(1,6)]).to_csv('outputs/experiment2/shuffle_500ms.csv',index=False)"],
+                            f"import sys; sys.path.insert(0,'scripts'); from {baseline} import load,shuffle_control; shuffle_control([(load('train',f,500),load('validation',f,500)) for f in range(1,6)]).to_csv('outputs/experiment2/shuffle_500ms.csv',index=False)"],
                             cwd=out,env=env,check=True)
-            subprocess.run([sys.executable,'scripts/shuffle_anticipation.py'],cwd=out,env=env,check=True)
+            subprocess.run([sys.executable,f"scripts/{shuffle}.py" ],cwd=out,env=env,check=True)
+        script = aliases.get(script, script)
         print("Running",script,flush=True)
         subprocess.run([sys.executable,'-W','once',f'scripts/{script}.py'],cwd=out,env=env,check=True)
-    subprocess.run([sys.executable,str(root/"scripts/compare_multiday.py"),"--out",str(out)],
+    subprocess.run([sys.executable,str(root/"codes/compare.py"),"--out",str(out)],
                    cwd=root,env=env,check=True)
 
 
@@ -182,7 +200,7 @@ POSE = """
 import pandas as pd
 import numpy as np
 import h5py
-from anticipation_controls import history,DATA,MANIFEST,LAGS,OUT,fit,predict,metrics
+from anticipationPose import history,DATA,MANIFEST,LAGS,OUT,fit,predict,metrics
 samples=pd.read_csv(MANIFEST/'samples.csv')
 bank={lag:{} for lag in LAGS}
 for name,meta in samples.groupby('session'):

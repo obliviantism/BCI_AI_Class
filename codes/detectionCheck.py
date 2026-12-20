@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score, balanced_accuracy_score
-from run_baselines import OUT, features, load, BOOT, SEED
+from detectionBaselines import OUT, features, load, BOOT, SEED
 
 
 def check():

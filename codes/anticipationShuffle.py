@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import torch
 from sklearn.metrics import roc_auc_score
-from train_detection import prepare, train, evaluate
-from train_anticipation import OUT
+from detectionTrain import prepare, train, evaluate
+from anticipationTrain import OUT
 
 
 def main():
